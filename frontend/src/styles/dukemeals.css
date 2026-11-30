@@ -303,6 +303,26 @@
   padding: 0 14px;
   font-size: 13px;
 }
+.dm-btn-danger {
+  background: var(--dm-red);
+  color: #fff;
+}
+.dm-btn-danger:hover:not(:disabled) {
+  background: #951f18;
+}
+.dm-btn-icon.dm-btn-sm {
+  width: 34px;
+  padding: 0;
+  color: var(--dm-muted);
+}
+.dm-btn-icon:hover:not(:disabled) {
+  color: var(--dm-red);
+}
+.dm-meal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .dm-btn-block {
   width: 100%;
 }
@@ -536,6 +556,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 20px;
+}
+.dm-today-card {
+  margin-top: 20px;
+}
+.dm-today-card .dm-card-head {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--dm-border);
 }
 .dm-intake-body {
   display: grid;

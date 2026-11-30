@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient.js';
+import { authFetch } from './api.js';
 
 export async function createMealLog(mealLogData) {
     const { data: {session}, error } = await supabase.auth.getSession();
@@ -25,4 +26,14 @@ export async function createMealLog(mealLogData) {
     }
 
 return await response.json();
+}
+
+// Delete one of the logged-in user's meal logs by id.
+export async function deleteMealLog(id) {
+    const response = await authFetch(`/api/meal-logs/${id}`, { method: 'DELETE' });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to delete meal log.');
+    }
 }
