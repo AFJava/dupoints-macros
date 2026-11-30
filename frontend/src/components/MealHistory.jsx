@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
-import { createMealLog } from "../lib/mealLogs.js";
+import { createMealLog, deleteMealLog } from "../lib/mealLogs.js";
+import DeleteMealButton from "./DeleteMealButton.jsx";
 import { PageHeader } from "./AppLayout.jsx";
 import { IconPlus, IconSearch } from "./Icons.jsx";
 
@@ -89,6 +90,7 @@ export default function MealHistory({ onLogMeal }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [relogKey, setRelogKey] = useState(null); // which "Log again" button is busy
+  const [deletingId, setDeletingId] = useState(null); // which meal is being deleted
   const [status, setStatus] = useState({ type: "", text: "" });
   const [selectedMonth, setSelectedMonth] = useState("");
   const [search, setSearch] = useState("");
@@ -147,6 +149,22 @@ export default function MealHistory({ onLogMeal }) {
       setStatus({ type: "error", text: err.message || "Couldn't log that meal. Try again." });
     } finally {
       setRelogKey(null);
+    }
+  }
+
+  // Delete a logged meal (e.g. one logged by mistake).
+  async function handleDelete(meal) {
+    setDeletingId(meal.id);
+    setStatus({ type: "", text: "" });
+    try {
+      await deleteMealLog(meal.id);
+      setMealLogs((prev) => prev.filter((m) => m.id !== meal.id));
+      setStatus({ type: "success", text: `Deleted ${meal.name}.` });
+    } catch (err) {
+      console.error(err);
+      setStatus({ type: "error", text: err.message || "Couldn't delete that meal. Try again." });
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -386,11 +404,18 @@ export default function MealHistory({ onLogMeal }) {
                       </p>
                     </div>
                     <p className="dm-meal-kcal">{formatKcal(mealCalories(meal))} kcal</p>
-                    <LogAgainButton
-                      meal={meal}
-                      busy={relogKey === key}
-                      onRelog={(m) => handleRelog(m, key)}
-                    />
+                    <div className="dm-meal-actions">
+                      <LogAgainButton
+                        meal={meal}
+                        busy={relogKey === key}
+                        onRelog={(m) => handleRelog(m, key)}
+                      />
+                      <DeleteMealButton
+                        meal={meal}
+                        busy={deletingId === meal.id}
+                        onDelete={handleDelete}
+                      />
+                    </div>
                   </div>
                 );
               })}

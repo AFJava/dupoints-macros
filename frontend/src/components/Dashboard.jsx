@@ -6,6 +6,7 @@ import MealHistory from "./MealHistory.jsx";
 import ProfileForm from "./ProfileForm.jsx";
 import FoodPointsSection from "./FoodPointsSection.jsx";
 import LogMealDialog from "./LogMealDialog.jsx";
+import TodaysMealsCard from "./TodaysMealsCard.jsx";
 import { authFetch, getJson, localDateString, shiftDays } from "../lib/api.js";
 
 import {
@@ -279,7 +280,7 @@ function TrendCard({ title, unit, data, error, dataKey, color, valueSuffix }) {
   );
 }
 
-function Overview({ onLogMeal }) {
+function Overview({ onLogMeal, onMealDeleted }) {
   const [view, setView] = useState("weekly");
   const [trendData, setTrendData] = useState({}); // cached per view
   const [trendError, setTrendError] = useState("");
@@ -318,6 +319,8 @@ function Overview({ onLogMeal }) {
         <DailyIntakeCard />
         <FoodPointsSection />
       </div>
+
+      <TodaysMealsCard onChanged={onMealDeleted} />
 
       <div className="dm-section-head">
         <div>
@@ -382,6 +385,12 @@ export default function Dashboard({ onLogout }) {
 
   const openLogMeal = () => setLogOpen(true);
 
+  // After a delete on the dashboard, reload totals and food points.
+  function handleMealDeleted(meal) {
+    setRefreshKey((k) => k + 1);
+    setToast(`Deleted ${meal.name}.`);
+  }
+
   function handleLogged(item) {
     setLogOpen(false);
     setRefreshKey((k) => k + 1);
@@ -395,7 +404,7 @@ export default function Dashboard({ onLogout }) {
       ) : currentPage === "history" ? (
         <MealHistory key={refreshKey} onLogMeal={openLogMeal} />
       ) : (
-        <Overview key={refreshKey} onLogMeal={openLogMeal} />
+        <Overview key={refreshKey} onLogMeal={openLogMeal} onMealDeleted={handleMealDeleted} />
       )}
 
       {logOpen && <LogMealDialog onClose={() => setLogOpen(false)} onLogged={handleLogged} />}

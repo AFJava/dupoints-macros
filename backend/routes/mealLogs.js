@@ -101,4 +101,33 @@ router.post('/', authenticateUser, async (req, res) => {
     }
 });
 
+// DELETE /api/meal-logs/:id
+router.delete('/:id', authenticateUser, async (req, res) => {
+    try {
+        const user_id = req.user.id;
+        const { id } = req.params;
+
+        // Validate that id is a UUID (meal_logs.id is a uuid column)
+        const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!uuidPattern.test(id)) {
+            return res.status(400).json({ error: 'Invalid meal log ID' });
+        }
+
+        // Only delete the log if it belongs to the logged-in user
+        const result = await pool.query(
+            'DELETE FROM meal_logs WHERE id = $1 AND user_id = $2 RETURNING id',
+            [id, user_id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Meal log not found' });
+        }
+
+        res.status(204).end();
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
 module.exports = router;
