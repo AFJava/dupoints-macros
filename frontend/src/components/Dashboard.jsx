@@ -281,7 +281,7 @@ function TrendCard({ title, unit, data, error, dataKey, color, valueSuffix }) {
   );
 }
 
-function Overview({ onLogMeal, onMealDeleted }) {
+function Overview({ onLogMeal, onLogItem, onMealDeleted }) {
   const [view, setView] = useState("weekly");
   const [trendData, setTrendData] = useState({}); // cached per view
   const [trendError, setTrendError] = useState("");
@@ -322,6 +322,7 @@ function Overview({ onLogMeal, onMealDeleted }) {
       </div>
 
       <TodaysMealsCard onChanged={onMealDeleted} />
+      <RecommendationsSection onLogItem={onLogItem} />
 
       <div className="dm-section-head">
         <div>
