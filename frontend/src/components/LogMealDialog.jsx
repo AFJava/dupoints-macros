@@ -247,9 +247,9 @@ function DetailsStep({ item, onBack, onClose, onLogged }) {
   );
 }
 
-export default function LogMealDialog({ onClose, onLogged }) {
-  const [query, setQuery] = useState(""); // kept when going back from details
-  const [item, setItem] = useState(null);
+export default function LogMealDialog({ onClose, onLogged, initialItem = null }) {
+  const [query, setQuery] = useState("");
+  const [item, setItem] = useState(initialItem);
 
   // Escape closes the dialog; lock page scroll while it's open.
   useEffect(() => {
