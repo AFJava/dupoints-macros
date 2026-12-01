@@ -6,6 +6,7 @@ import MealHistory from "./MealHistory.jsx";
 import ProfileForm from "./ProfileForm.jsx";
 import FoodPointsSection from "./FoodPointsSection.jsx";
 import LogMealDialog from "./LogMealDialog.jsx";
+import RecommendationsSection from "./RecommendationsSection.jsx";
 import TodaysMealsCard from "./TodaysMealsCard.jsx";
 import { authFetch, getJson, localDateString, shiftDays } from "../lib/api.js";
 
