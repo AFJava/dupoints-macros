@@ -376,6 +376,7 @@ function Overview({ onLogMeal, onLogItem, onMealDeleted }) {
 export default function Dashboard({ onLogout }) {
   const [currentPage, setCurrentPage] = useState("home");
   const [logOpen, setLogOpen] = useState(false);
+  const [logItem, setLogItem] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0); // bumping it reloads the current page's data
   const [toast, setToast] = useState("");
 
@@ -385,9 +386,18 @@ export default function Dashboard({ onLogout }) {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const openLogMeal = () => setLogOpen(true);
+  const openLogMeal = () => {
+    setLogItem(null);
+    setLogOpen(true);
+  };
 
-  // After a delete on the dashboard, reload totals and food points.
+  // Log this will open a place showing next steps
+  const openLogForItem = (item) => {
+    setLogItem(item);
+    setLogOpen(true);
+  };
+
+  // After a delete on dashboard, reload totals and food points.
   function handleMealDeleted(meal) {
     setRefreshKey((k) => k + 1);
     setToast(`Deleted ${meal.name}.`);
