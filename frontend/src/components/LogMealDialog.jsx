@@ -6,6 +6,7 @@ import { loadItems, localDateString } from "../lib/api.js";
 import { createMealLog } from "../lib/mealLogs.js";
 import { searchItems } from "../lib/searchItems.js";
 import { IconSearch } from "./Icons.jsx";
+import PhotoLogButton from "./PhotoLogButton.jsx";
 
 const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"];
 const MIN_QUERY_LENGTH = 2;
@@ -13,7 +14,7 @@ const MIN_QUERY_LENGTH = 2;
 const formatNumber = (n) => Math.round(Number(n)).toLocaleString("en-US");
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Guess the meal from the time of day so most people never touch the dropdown.
+// Guess the meal from the time of day to avoid always making users do it via the dropdown
 function defaultMealType(date = new Date()) {
   const hour = date.getHours() + date.getMinutes() / 60;
   if (hour < 10.5) return "breakfast";
@@ -22,7 +23,7 @@ function defaultMealType(date = new Date()) {
   return "snack";
 }
 
-function SearchStep({ query, setQuery, onSelect }) {
+function SearchStep({ query, setQuery, onSelect, onUsePhoto }) {
   const [items, setItems] = useState(null); // null until the menu has loaded
   const [error, setError] = useState("");
   const trimmed = query.trim();
@@ -40,7 +41,7 @@ function SearchStep({ query, setQuery, onSelect }) {
 
   let status = null;
   if (trimmed.length < MIN_QUERY_LENGTH) {
-    status = "Type at least 2 letters to search menu items and dining locations.";
+    status = "Type at least 2 letters to search menus and locations.";
   } else if (error) {
     status = null;
   } else if (searching) {
@@ -76,6 +77,16 @@ function SearchStep({ query, setQuery, onSelect }) {
       <p className="dm-hint dm-search-status" aria-live="polite">
         {status}
       </p>
+
+      {onUsePhoto && (
+        <PhotoLogButton
+          className="dm-btn dm-btn-secondary dm-btn-sm"
+          onClick={onUsePhoto}
+          style={{ marginTop: 12 }}
+        >
+          Log with a photo!
+        </PhotoLogButton>
+      )}
 
       {results.length > 0 && (
         <ul className="dm-results" aria-label="Search results">
@@ -224,7 +235,7 @@ function DetailsStep({ item, onBack, onClose, onLogged }) {
   );
 }
 
-export default function LogMealDialog({ onClose, onLogged, initialItem = null }) {
+export default function LogMealDialog({ onClose, onLogged, initialItem = null, onUsePhoto }) {
   const [query, setQuery] = useState("");
   const [item, setItem] = useState(initialItem);
 
@@ -254,7 +265,7 @@ export default function LogMealDialog({ onClose, onLogged, initialItem = null })
           <div>
             <p className="dm-eyebrow">Log a meal</p>
             <h2 id="dm-log-title" className="dm-card-title">
-              {item ? "Add the details" : "What did you eat?"}
+              {item ? "Add details" : "What did you eat?"}
             </h2>
           </div>
           <button type="button" className="dm-modal-close" aria-label="Close" onClick={onClose}>
@@ -270,7 +281,7 @@ export default function LogMealDialog({ onClose, onLogged, initialItem = null })
             onLogged={onLogged}
           />
         ) : (
-          <SearchStep query={query} setQuery={setQuery} onSelect={setItem} />
+          <SearchStep query={query} setQuery={setQuery} onSelect={setItem} onUsePhoto={onUsePhoto} />
         )}
       </div>
     </div>

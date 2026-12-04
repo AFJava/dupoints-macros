@@ -6,6 +6,8 @@ import MealHistory from "./MealHistory.jsx";
 import ProfileForm from "./ProfileForm.jsx";
 import FoodPointsSection from "./FoodPointsSection.jsx";
 import LogMealDialog from "./LogMealDialog.jsx";
+import PhotoLogDialog from "./PhotoLogDialog.jsx";
+import PhotoLogButton from "./PhotoLogButton.jsx";
 import RecommendationsSection from "./RecommendationsSection.jsx";
 import TodaysMealsCard from "./TodaysMealsCard.jsx";
 import { authFetch, getJson, localDateString, shiftDays } from "../lib/api.js";
@@ -23,13 +25,13 @@ import { CircularProgressbarWithChildren, buildStyles } from "react-circular-pro
 import "react-circular-progressbar/dist/styles.css";
 
 // Fallback when the user hasn't saved a profile yet:
-// FDA Daily Values for a 2,000-calorie diet.
+// FDA Daily Values based on 2,000-calorie diet.
 const DEFAULT_TARGETS = { calories: 2000, protein: 50, carbs: 275, fat: 78, fiber: 28 };
 
 const TARGET_NOTES = {
-  recommended: "Targets are estimated from your profile.",
-  custom: "Using your custom calorie goal.",
-  default: "Standard 2,000-calorie targets. Save your profile for personal ones.",
+  recommended: "Targets estimated from profile.",
+  custom: "Using your calorie goal.",
+  default: "2,000-calorie daily goal. Update goals in profile.",
 };
 
 // /api/profile -> targets in the shape the card uses, or null if there's no profile.
@@ -37,7 +39,7 @@ async function loadTargets() {
   const response = await authFetch("/api/profile");
   if (response.status === 404) return null;
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Could not load your targets.");
+  if (!response.ok) throw new Error(data.error || "Could not load your targets");
   const t = data.targets;
   return {
     calories: t.calories,
@@ -215,7 +217,7 @@ function DailyIntakeCard() {
   );
 }
 
-// Four bars: the last 4 weeks (7 days each, ending today) or the last 4 months.
+// bars give the last 4 weeks (7 days each, ending today) or the last 4 months.
 async function loadTrends(view) {
   const today = localDateString();
   let anchors;
@@ -260,7 +262,7 @@ function TrendCard({ title, unit, data, error, dataKey, color, valueSuffix }) {
       ) : !data ? (
         <p className="dm-empty">Loading trends…</p>
       ) : !hasData ? (
-        <p className="dm-empty">Log a few meals to see your trends here.</p>
+        <p className="dm-empty">Log meals to see your trends</p>
       ) : (
         <ResponsiveContainer width="100%" height={200}>
           <BarChart data={data} margin={{ top: 4, right: 4, left: -12, bottom: 0 }}>
@@ -299,9 +301,9 @@ function TrendCard({ title, unit, data, error, dataKey, color, valueSuffix }) {
   );
 }
 
-function Overview({ onLogMeal, onLogItem, onMealDeleted }) {
+function Overview({ onLogMeal, onLogItem, onPhotoLog, onMealDeleted }) {
   const [view, setView] = useState("weekly");
-  const [trendData, setTrendData] = useState({}); // cached per view
+  const [trendData, setTrendData] = useState({}); 
   const [trendError, setTrendError] = useState("");
 
   useEffect(() => {
@@ -327,10 +329,14 @@ function Overview({ onLogMeal, onLogItem, onMealDeleted }) {
     <>
       <PageHeader
         eyebrow="Your daily overview"
-        title="Good food. Better balance."
-        subtitle="Your nutrition and food points, at a glance."
+        title="DuPoints Macros Tracking"
+        subtitle=""
         onLogMeal={onLogMeal}
       />
+
+       <div style={{ marginBottom: 16 }}>
+        <PhotoLogButton onClick={onPhotoLog} />
+      </div>
 
       {/* FoodPointsSection renders three cards (balance, chart, meal plan) that
           slot into this grid next to the intake card. */}
@@ -344,9 +350,9 @@ function Overview({ onLogMeal, onLogItem, onMealDeleted }) {
 
       <div className="dm-section-head">
         <div>
-          <h2 className="dm-section-title">A little perspective</h2>
+          <h2 className="dm-section-title">Macros Tracker</h2>
           <p className="dm-section-sub">
-            Your nutrition trends over time. Averages count only days with logged meals.
+            Nutrition trends (only counts for days with melas logged)
           </p>
         </div>
         <div className="dm-segmented" role="group" aria-label="Trend range">
@@ -395,6 +401,7 @@ export default function Dashboard({ onLogout }) {
   const [currentPage, setCurrentPage] = useState("home");
   const [logOpen, setLogOpen] = useState(false);
   const [logItem, setLogItem] = useState(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0); // bumping it reloads the current page's data
   const [toast, setToast] = useState("");
 
@@ -409,13 +416,17 @@ export default function Dashboard({ onLogout }) {
     setLogOpen(true);
   };
 
-  // Log this will open a place showing next steps
   const openLogForItem = (item) => {
     setLogItem(item);
     setLogOpen(true);
   };
 
-  // After a delete on dashboard, reload totals and food points.
+  const openPhotoLog = () => {
+    setLogOpen(false);
+    setPhotoOpen(true);
+  };
+
+  // After a delete on dashboard, reload totals and points
   function handleMealDeleted(meal) {
     setRefreshKey((k) => k + 1);
     setToast(`Deleted ${meal.name}.`);
@@ -427,6 +438,12 @@ export default function Dashboard({ onLogout }) {
     setToast(`Logged ${item.name}.`);
   }
 
+  function handlePhotoLogged(summary) {
+    setPhotoOpen(false);
+    setRefreshKey((k) => k + 1);
+    setToast(`Logged ${summary.name}.`);
+  }
+
   return (
     <AppLayout currentPage={currentPage} onNavigate={setCurrentPage} onLogout={onLogout}>
       {currentPage === "profile" ? (
@@ -434,10 +451,20 @@ export default function Dashboard({ onLogout }) {
       ) : currentPage === "history" ? (
         <MealHistory key={refreshKey} onLogMeal={openLogMeal} />
       ) : (
-        <Overview key={refreshKey} onLogMeal={openLogMeal} onMealDeleted={handleMealDeleted} />
+        <Overview key={refreshKey} onLogMeal={openLogMeal} onPhotoLog={openPhotoLog} onMealDeleted={handleMealDeleted} />
       )}
 
-      {logOpen && <LogMealDialog onClose={() => setLogOpen(false)} onLogged={handleLogged} />}
+      {logOpen && (
+        <LogMealDialog
+          onUsePhoto={openPhotoLog} 
+          onClose={() => setLogOpen(false)}
+          onLogged={handleLogged}
+        />
+      )}
+
+      {photoOpen && (
+        <PhotoLogDialog onClose={() => setPhotoOpen(false)} onLogged={handlePhotoLogged} />
+      )}
 
       <div className="dm-toast-region" role="status" aria-live="polite">
         {toast && <div className="dm-toast">{toast}</div>}
