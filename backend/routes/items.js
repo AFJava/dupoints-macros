@@ -9,6 +9,21 @@ const MAX_TERMS = 5;
 // Escape LIKE wildcards so a search for "50%" or "a_b" is taken literally
 const escapeLike = (text) => text.replace(/[\\%_]/g, (ch) => '\\' + ch);
 
+// GET /api/items/all -> every item (search fields only); the browser searches these itself
+router.get('/all', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, name, restaurant, kcal, protein_g, carbs_g, total_fat_g
+      FROM items
+      ORDER BY name`
+    );
+    res.status(200).json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 // GET /api/items?search=chicken pesto        -> items whose name or restaurant match every word
 // GET /api/items?restaurant=Il Forno         -> all items at one restaurant (original behavior)
 // GET /api/items?search=pasta&restaurant=... -> both filters together

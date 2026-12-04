@@ -41,3 +41,16 @@ export function shiftDays(dateString, days) {
   const [year, month, day] = dateString.split("-").map(Number);
   return localDateString(new Date(year, month - 1, day + days));
 }
+
+// Every menu item, fetched once per page load and kept for later searches.
+// A failed load isn't cached, so the next call tries again.
+let itemsPromise = null;
+export function loadItems() {
+  if (!itemsPromise) {
+    itemsPromise = getJson("/api/items/all").catch((err) => {
+      itemsPromise = null;
+      throw err;
+    });
+  }
+  return itemsPromise;
+}
