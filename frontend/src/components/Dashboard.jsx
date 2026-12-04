@@ -112,7 +112,7 @@ function DailyIntakeCard() {
         const today = localDateString();
         const [data, profileTargets] = await Promise.all([
           getJson(
-            `/api/meal-totals?nutrients=calories,protein,carbs,fat,fiber&start_date=${today}&end_date=${today}`,
+            `/api/meal-totals?nutrients=calories,protein,carbs,fat,fiber,sodium,sugars,saturated_fat&start_date=${today}&end_date=${today}`,
           ),
           loadTargets(),
         ]);
@@ -131,7 +131,16 @@ function DailyIntakeCard() {
     };
   }, []);
 
-  const eaten = totals ?? { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+  const eaten = totals ?? {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    fiber: 0,
+    sodium: 0,
+    sugars: 0,
+    saturated_fat: 0,
+  };
   const goal = targets ?? { ...DEFAULT_TARGETS, source: "default" };
   const remaining = goal.calories - eaten.calories;
   const dateLabel = new Date().toLocaleDateString("en-US", {
@@ -188,6 +197,15 @@ function DailyIntakeCard() {
               <strong>
                 {formatNumber(eaten.fiber)} / {goal.fiber} g
               </strong>
+            </span>
+            <span>
+              Sodium<strong>{formatNumber(eaten.sodium)} mg</strong>
+            </span>
+            <span>
+              Sugars<strong>{formatNumber(eaten.sugars)} g</strong>
+            </span>
+            <span>
+              Saturated fat<strong>{formatNumber(eaten.saturated_fat)} g</strong>
             </span>
             {targets && <span>{TARGET_NOTES[targets.source]}</span>}
           </div>

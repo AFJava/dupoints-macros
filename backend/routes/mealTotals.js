@@ -6,7 +6,8 @@ const router = express.Router(); // Create a new router object to handle routes 
 const authenticateUser = require('../middleware/authenticateUser');
 
 //Map selected nutrients to database column names
-const allowedNutrients = {calories: "kcal", protein: "protein_g", carbs: "carbs_g", fat: "total_fat_g", fiber: "fiber_g"};
+const allowedNutrients = {calories: "kcal", protein: "protein_g", carbs: "carbs_g", fat: "total_fat_g", fiber: "fiber_g",
+    sodium: "sodium_mg", sugars: "sugars_g", saturated_fat: "saturated_fat_g"};
 
 //GET /api/meal-totals?nutrients=...&start_date=...&end_date=...
 router.get('/', authenticateUser, async (req, res) => {

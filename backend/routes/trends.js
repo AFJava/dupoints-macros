@@ -5,7 +5,8 @@ const router = express.Router(); // Create a new router object to handle routes 
 const authenticateUser = require('../middleware/authenticateUser');
 
 // Map nutrient names to database col. names
-const allowedNutrients = {calories: "kcal", protein: "protein_g", carbs: "carbs_g", fat: "total_fat_g", fiber: "fiber_g"};
+const allowedNutrients = {calories: "kcal", protein: "protein_g", carbs: "carbs_g", fat: "total_fat_g", fiber: "fiber_g",
+    sodium: "sodium_mg", sugars: "sugars_g", saturated_fat: "saturated_fat_g"};
 
 // Standard nutrients shown if the request does not choose any
 const defaultNutrients = ['calories', 'protein', 'carbs'];
