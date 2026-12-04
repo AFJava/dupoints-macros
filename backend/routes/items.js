@@ -35,7 +35,17 @@ router.get('/', async (req, res) => {
     for (const term of terms) {
       params.push(`%${escapeLike(term)}%`);
       const p = `$${params.length}`;
-      conditions.push(`(name ILIKE ${p} ESCAPE '\\' OR restaurant ILIKE ${p} ESCAPE '\\')`);
+      let match = `name ILIKE ${p} ESCAPE '\\' OR restaurant ILIKE ${p} ESCAPE '\\'`;
+      // fuzzy search, allow matches that differ by 1 edit, or 2 edits if 9+ characters long 
+      if (term.length >= 5) {
+        const word = term.toLowerCase();
+        const swaps = Array.from({ length: word.length - 1 }, (_, i) =>
+          word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
+        params.push(word, swaps);
+        match += ` OR EXISTS (SELECT 1 FROM regexp_split_to_table(lower(concat_ws(' ', name, restaurant)), '\\s+') AS w` +
+          ` WHERE levenshtein(w, $${params.length - 1}) <= ${term.length >= 9 ? 2 : 1} OR w = ANY($${params.length}))`;
+      }
+      conditions.push(`(${match})`);
     }
 
     if (restaurant) {
