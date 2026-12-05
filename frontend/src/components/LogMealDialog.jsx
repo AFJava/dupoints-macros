@@ -1,9 +1,10 @@
 // (Written with help from Claude, an LLM.)
 // "Log a meal" dialog: search the items table, pick one, add details, save.
 
-import { useEffect, useState } from "react";
-import { authFetch, localDateString } from "../lib/api.js";
+import { useEffect, useMemo, useState } from "react";
+import { loadItems, localDateString } from "../lib/api.js";
 import { createMealLog } from "../lib/mealLogs.js";
+import { searchItems } from "../lib/searchItems.js";
 import { IconSearch } from "./Icons.jsx";
 import PhotoLogButton from "./PhotoLogButton.jsx";
 
@@ -23,53 +24,29 @@ function defaultMealType(date = new Date()) {
 }
 
 function SearchStep({ query, setQuery, onSelect, onUsePhoto }) {
-  const [results, setResults] = useState([]);
-  const [searching, setSearching] = useState(false);
+  const [items, setItems] = useState(null); // null until the menu has loaded
   const [error, setError] = useState("");
   const trimmed = query.trim();
 
-  // Debounced search: waits 250 ms after typing stops before the request will be cancelled
+  // The whole menu is loaded once; searching it happens here in the browser.
   useEffect(() => {
-    if (trimmed.length < MIN_QUERY_LENGTH) {
-      setResults([]);
-      setSearching(false);
-      setError("");
-      return;
-    }
+    loadItems().then(setItems, (err) => setError(err.message));
+  }, []);
 
-    setSearching(true);
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const response = await authFetch(
-          `/api/items?search=${encodeURIComponent(trimmed)}&limit=20`,
-          { signal: controller.signal },
-        );
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "Search failed.");
-        setResults(data);
-        setError("");
-      } catch (err) {
-        if (err.name !== "AbortError") setError(err.message);
-      } finally {
-        if (!controller.signal.aborted) setSearching(false);
-      }
-    }, 250);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [trimmed]);
+  const results = useMemo(
+    () => (items && trimmed.length >= MIN_QUERY_LENGTH ? searchItems(items, trimmed) : []),
+    [items, trimmed],
+  );
+  const searching = items === null && !error;
 
   let status = null;
   if (trimmed.length < MIN_QUERY_LENGTH) {
     status = "Type at least 2 letters to search menus and locations.";
   } else if (error) {
     status = null;
-  } else if (searching && results.length === 0) {
-    status = "Searching…";
-  } else if (!searching && results.length === 0) {
+  } else if (searching) {
+    status = "Loading menu…";
+  } else if (results.length === 0) {
     status = `No items match “${trimmed}”. Try fewer or different words.`;
   }
 
