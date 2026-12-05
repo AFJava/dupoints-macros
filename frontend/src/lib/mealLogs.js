@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient.js';
-import { authFetch } from './api.js';
+import { API_URL, authFetch } from './api.js';
 
 export async function createMealLog(mealLogData) {
     const { data: {session}, error } = await supabase.auth.getSession();
@@ -11,7 +11,7 @@ export async function createMealLog(mealLogData) {
         throw new Error('You must be logged in to create a meal log.');
     }
     
-    const response = await fetch('http://localhost:3001/api/meal-logs', {
+    const response = await fetch(`${API_URL}/api/meal-logs`, {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',

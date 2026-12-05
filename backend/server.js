@@ -35,4 +35,10 @@ app.get('/api/db-health', async (req, res) => {
 }
 });
 
-app.listen(3001, () => console.log('API running on http://localhost:3001'));
+// Run a normal server locally; on Vercel the app is exported as a serverless function instead.
+if (require.main === module) {
+  const PORT = process.env.PORT || 3001;
+  app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+}
+
+module.exports = app;

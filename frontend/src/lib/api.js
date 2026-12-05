@@ -3,7 +3,9 @@
 
 import { supabase } from "./supabaseClient.js";
 
-export const API_URL = "http://localhost:3001";
+// Empty in production, so calls go to /api on the same Vercel domain.
+// Locally, set VITE_API_URL=http://localhost:3001 in frontend/.env.
+export const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 export async function authFetch(path, options = {}) {
   const {
