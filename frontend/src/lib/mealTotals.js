@@ -1,5 +1,6 @@
 
 import { supabase } from './supabaseClient.js';
+import { API_URL } from './api.js';
 
 export async function getMealTotals({ nutrients, start_date, end_date }) {
     const { data: { session }, error } = await supabase.auth.getSession();
@@ -19,7 +20,7 @@ export async function getMealTotals({ nutrients, start_date, end_date }) {
     });
 
     const response = await fetch(
-        `http://localhost:3001/api/meal-totals?${params.toString()}`,
+        `${API_URL}/api/meal-totals?${params.toString()}`,
         {
             method: 'GET',
             headers: {

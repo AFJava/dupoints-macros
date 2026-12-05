@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
+import { API_URL } from "../lib/api.js";
 import { createMealLog, deleteMealLog } from "../lib/mealLogs.js";
 import DeleteMealButton from "./DeleteMealButton.jsx";
 import { PageHeader } from "./AppLayout.jsx";
@@ -109,7 +110,7 @@ export default function MealHistory({ onLogMeal }) {
       if (sessionError) throw new Error(sessionError.message);
       if (!session) throw new Error("You must be logged in to view meal history.");
 
-      const response = await fetch("http://localhost:3001/api/meal-logs", {
+      const response = await fetch(`${API_URL}/api/meal-logs`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
 

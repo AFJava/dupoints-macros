@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
 import { mealPlans } from "./FoodPointsSection.jsx";
 
-const API_URL = "http://localhost:3001";
+import { API_URL } from "../lib/api.js";
 
 const EMPTY_PROFILE = {
   age: "",
