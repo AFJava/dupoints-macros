@@ -5,20 +5,25 @@ import { supabase } from "./supabaseClient.js";
 
 export const API_URL = "http://localhost:3001";
 
-// fetch() with the logged-in user's token attached.
 export async function authFetch(path, options = {}) {
   const {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) throw new Error("You must be logged in.");
 
+  const headers = new Headers(options.headers);
+  headers.set("Authorization", `Bearer ${session.access_token}`);
+
+  if (options.body instanceof FormData) {
+    // Let the browser set the upload header and its boundary.
+    headers.delete("Content-Type");
+  } else if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   return fetch(`${API_URL}${path}`, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
-      ...options.headers,
-    },
+    headers,
   });
 }
 
