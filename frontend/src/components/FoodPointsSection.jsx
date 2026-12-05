@@ -320,9 +320,9 @@ function ScheduleChartCard({ schedule, loading }) {
                 formatter={(value) => [`${formatPoints(value)} pts`, "Expected balance"]}
                 labelFormatter={(label) => `Week of ${label}`}
               />
-              <Bar dataKey="balance" radius={[5, 5, 0, 0]} maxBarSize={22} isAnimationActive={false}>
+              <Bar dataKey="balance" radius={[3, 3, 0, 0]} maxBarSize={22} isAnimationActive={false}>
                 {chartData.map((row) => (
-                  <Cell key={row.weekNumber} fill={BAR_COLORS[row.phase]} />
+                  <Cell key={row.weekNumber} fill={BAR_COLORS[row.phase]} stroke={BAR_COLORS[row.phase]} strokeWidth={1.25} fillOpacity={0.75} />
                 ))}
               </Bar>
             </BarChart>

@@ -344,9 +344,10 @@
 /* ---------- Cards, chips, alerts ---------- */
 .dm-card {
   padding: 24px;
-  border: 1px solid var(--dm-border);
+  border: 1px solid #cbd5e5;
   border-radius: var(--dm-radius);
   background: var(--dm-surface);
+  box-shadow: 0 3px 12px rgba(1, 33, 105, 0.05);
 }
 .dm-card-head {
   display: flex;
@@ -1323,4 +1324,65 @@
   .dm-search {
     max-width: none;
   }
+}
+/* Dashboard color and typography refresh */
+.dm {
+  --dm-bg: #eef2f8;
+  --dm-border: #cbd5e5;
+  --dm-muted: #505e74;
+  --dm-subtle: #647189;
+  --dm-chip: #e8eefb;
+}
+
+/* Soft color behind the dashboard */
+.dm-main {
+  background: linear-gradient(
+    145deg,
+    #eef3fc 0%,
+    #f5f4fa 55%,
+    #edf5f1 100%
+  );
+}
+
+/* More defined cards */
+.dm-card {
+  border-color: #cbd5e5;
+  box-shadow:
+    0 4px 14px rgba(1, 33, 105, 0.06),
+    0 1px 3px rgba(1, 33, 105, 0.03);
+}
+
+/* Stronger headings */
+.dm-title {
+  color: var(--dm-navy);
+}
+
+.dm-card-title {
+  color: var(--dm-navy);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.dm-section-title {
+  color: var(--dm-navy);
+  font-weight: 700;
+}
+
+/* Larger key numbers */
+.dm-ring-value {
+  font-size: 38px;
+}
+
+.dm-kcal-big {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Easier-to-read captions */
+.dm-card-sub,
+.dm-section-sub,
+.dm-chart-unit,
+.dm-card-foot {
+  color: var(--dm-muted);
+  font-weight: 500;
 }

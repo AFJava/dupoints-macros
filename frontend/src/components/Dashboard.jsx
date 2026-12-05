@@ -290,7 +290,10 @@ function TrendCard({ title, unit, data, error, dataKey, color, valueSuffix }) {
             <Bar
               dataKey={dataKey}
               fill={color}
-              radius={[6, 6, 0, 0]}
+              stroke={color}
+              strokeWidth={1.5}
+              fillOpacity={0.75}
+              radius={[4, 4, 0, 0]}
               maxBarSize={56}
               isAnimationActive={false}
             />

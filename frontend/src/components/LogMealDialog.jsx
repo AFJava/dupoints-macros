@@ -304,7 +304,7 @@ export default function LogMealDialog({ onClose, onLogged, initialItem = null, o
             onLogged={onLogged}
           />
         ) : (
-          <SearchStep query={query} setQuery={setQuery} onSelect={setItem} onUsePhoto={onUsePhoto />
+          <SearchStep query={query} setQuery={setQuery} onSelect={setItem} onUsePhoto={onUsePhoto} />
         )}
       </div>
     </div>
