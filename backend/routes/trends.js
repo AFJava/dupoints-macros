@@ -1,14 +1,14 @@
 const express = require('express'); // Import the Express library
 const pool = require('../db'); // Import the database connection pool from the db.js file
 const { isValidDate } = require('../utils/dateUtils');
-const router = express.Router(); // Create a new router object to handle routes related to trends
+const router = express.Router(); // handles routes to connected trends
 const authenticateUser = require('../middleware/authenticateUser');
 
 // Map nutrient names to database col. names
 const allowedNutrients = {calories: "kcal", protein: "protein_g", carbs: "carbs_g", fat: "total_fat_g", fiber: "fiber_g",
     sodium: "sodium_mg", sugars: "sugars_g", saturated_fat: "saturated_fat_g"};
 
-// Standard nutrients shown if the request does not choose any
+// Standard nutrients shown if the request does not pick them
 const defaultNutrients = ['calories', 'protein', 'carbs'];
 
 const validPeriods = ['week', 'month'];
@@ -42,7 +42,6 @@ router.get('/', authenticateUser, async (req, res) => {
         const anchor = date ?? today;
         const anchorMs = new Date(anchor + 'T00:00:00Z').getTime();
 
-        // Work out the date range, include start/end days
         let startMs;
         let endMs;
         if (period === 'week') {
@@ -61,11 +60,11 @@ router.get('/', authenticateUser, async (req, res) => {
         const end = toDateString(endMs);
         const dayCount = Math.round((endMs - startMs) / MS_PER_DAY) + 1;
 
-        // Validate nutrients with the default = calories, protein, and carbs
+        // Validate nutrients using default
         let selected = defaultNutrients;
         if (nutrients !== undefined) {
             if (typeof nutrients !== 'string' || !nutrients.trim()) {
-                return res.status(400).json({ error: 'Select at least one nutrient to display' });
+                return res.status(400).json({ error: 'Pick at least one nutrient to display' });
             }
             selected = [...new Set(nutrients.split(',').map(name => name.trim()))];
             if (selected.some(name => !Object.hasOwn(allowedNutrients, name))) {
@@ -78,7 +77,7 @@ router.get('/', authenticateUser, async (req, res) => {
             .map(name => `COALESCE(SUM(i.${allowedNutrients[name]} * ml.quantity), 0) AS ${name}`)
             .join(', ');
 
-        // 1. Nutrient totals for each day that has at least one logged meal
+        // 1. Nutrient totals for each day (must have at least one meal logged)
         const dailyResult = await pool.query(
             `SELECT to_char(ml.meal_date::date, 'YYYY-MM-DD') AS day, ${sums}
             FROM meal_logs ml
