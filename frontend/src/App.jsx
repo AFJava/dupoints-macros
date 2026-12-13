@@ -3,6 +3,7 @@ import { supabase } from "./lib/supabaseClient.js";
 import Dashboard from "./components/Dashboard.jsx";
 import Login from "./components/Login.jsx";
 import SignUp from "./components/SignUp.jsx";
+import { clearDemoFlag, isDemoSession } from "./lib/demo.js";
 
 export default function App() {
   // Session state, signUp, and loading for Supabase authentication.
@@ -13,6 +14,7 @@ export default function App() {
   // Function to log the user out of Supabase.
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
+    clearDemoFlag();
 
     if (error) {
       console.error("Error logging out:", error.message);
@@ -46,6 +48,7 @@ export default function App() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") clearDemoFlag();
       setSession(session);
     });
 
@@ -67,7 +70,7 @@ export default function App() {
       {isLoading ? (
         <p>Loading...</p>
       ) : session ? (
-        <Dashboard onLogout={handleLogout} />
+        <Dashboard onLogout={handleLogout} isDemo={isDemoSession()} />
       ) : showSignUp ? (
         <SignUp setShowSignUp={setShowSignUp} />
       ) : (

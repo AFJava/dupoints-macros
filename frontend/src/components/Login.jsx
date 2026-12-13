@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
 import AuthLayout from "./AuthLayout.jsx";
 import { IconEye, IconEyeOff } from "./Icons.jsx";
+import { startDemo } from "../lib/demo.js";
 
 export default function Login({ setShowSignUp }) {
   const [email, setEmail] = useState("");
@@ -11,6 +12,18 @@ export default function Login({ setShowSignUp }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [startingDemo, setStartingDemo] = useState(false);
+
+  async function handleDemo() {
+    setError("");
+    setStartingDemo(true);
+    try {
+      await startDemo();
+    } catch (err) {
+      setError(err.message || "Couldn't start the demo.");
+      setStartingDemo(false);
+    }
+  }
 
   async function handleLogin(event) {
     event.preventDefault(); // Keep the browser from reloading the page.
@@ -87,12 +100,24 @@ export default function Login({ setShowSignUp }) {
         <button
           type="submit"
           className="dm-btn dm-btn-primary dm-btn-block dm-btn-lg"
-          disabled={submitting}
+          disabled={submitting || startingDemo}
           style={{ marginTop: 8 }}
         >
           {submitting ? "Logging in…" : "Log in"}
         </button>
       </form>
+
+      <div className="dm-demo-cta">
+        <p className="dm-demo-cta-text">Just looking? Explore a sample account. No sign-up needed.</p>
+        <button
+          type="button"
+          className="dm-btn dm-btn-secondary dm-btn-block dm-btn-lg"
+          onClick={handleDemo}
+          disabled={submitting || startingDemo}
+        >
+          {startingDemo ? "Loading the demo…" : "Try the demo"}
+        </button>
+      </div>
 
       <p className="dm-auth-switch">
         Don't have an account?{" "}

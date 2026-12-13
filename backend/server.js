@@ -13,6 +13,7 @@ app.use('/api/photo-log', require('./routes/photoLog'));
 app.use('/api/recommendations', require('./routes/recommendations'));
 app.use('/api/spending/schedule', require('./routes/spendingSchedule'));
 app.use('/api/trends', require('./routes/trends'));
+app.use('/api/demo', require('./routes/demo'));
 
 // Health check for the API server.
 app.get('/api/health', (req, res) => {
