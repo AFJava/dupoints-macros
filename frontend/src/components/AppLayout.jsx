@@ -56,7 +56,7 @@ export function PageHeader({ eyebrow, title, subtitle, onLogMeal }) {
   );
 }
 
-export default function AppLayout({ currentPage, onNavigate, onLogout, children }) {
+export default function AppLayout({ currentPage, onNavigate, onLogout, isDemo = false, children }) {
   const current = NAV_ITEMS.find((item) => item.page === currentPage) ?? NAV_ITEMS[0];
 
   return (
@@ -97,6 +97,17 @@ export default function AppLayout({ currentPage, onNavigate, onLogout, children 
           <p className="dm-breadcrumb">My campus / {current.label}</p>
           <span className="dm-semester">{semesterLabel()}</span>
         </header>
+        {isDemo && (
+          <div className="dm-alert dm-alert-info dm-demo-banner" role="status">
+            <span>
+              <strong>You're exploring the demo.</strong> This is sample data, and it resets for the next
+              visitor. Try logging a meal or switching meal plans.
+            </span>
+            <button type="button" className="dm-btn dm-btn-secondary" onClick={onLogout}>
+              Exit demo
+            </button>
+          </div>
+        )}
         <main className="dm-content">{children}</main>
       </div>
     </div>

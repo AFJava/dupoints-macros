@@ -400,7 +400,7 @@ function Overview({ onLogMeal, onLogItem, onPhotoLog, onMealDeleted }) {
   );
 }
 
-export default function Dashboard({ onLogout }) {
+export default function Dashboard({ onLogout, isDemo = false }) {
   const [currentPage, setCurrentPage] = useState("home");
   const [logOpen, setLogOpen] = useState(false);
   const [logItem, setLogItem] = useState(null);
@@ -448,7 +448,7 @@ export default function Dashboard({ onLogout }) {
   }
 
   return (
-    <AppLayout currentPage={currentPage} onNavigate={setCurrentPage} onLogout={onLogout}>
+    <AppLayout currentPage={currentPage} onNavigate={setCurrentPage} onLogout={onLogout} isDemo={isDemo}>
       {currentPage === "profile" ? (
         <ProfileForm />
       ) : currentPage === "history" ? (
